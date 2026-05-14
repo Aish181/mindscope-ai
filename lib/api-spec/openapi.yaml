@@ -3,13 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MindScope AI - Mental Wellness Intelligence Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard summary and overview
+  - name: profiles
+    description: Psycho-social user profiles
+  - name: analyses
+    description: Social media analyses and risk assessments
+  - name: alerts
+    description: Wellness alerts and notifications
+  - name: companion
+    description: AI companion conversations
+  - name: insights
+    description: Temporal insights and behavioral trends
 paths:
   /healthz:
     get:
@@ -24,6 +36,351 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary
+      description: Returns aggregate wellness metrics and recent activity
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /profiles:
+    get:
+      operationId: listProfiles
+      tags: [profiles]
+      summary: List all profiles
+      responses:
+        "200":
+          description: List of profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profile"
+    post:
+      operationId: createProfile
+      tags: [profiles]
+      summary: Create a new profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "201":
+          description: Created profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /profiles/{id}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Get a profile by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProfile
+      tags: [profiles]
+      summary: Update a profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    delete:
+      operationId: deleteProfile
+      tags: [profiles]
+      summary: Delete a profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /analyses:
+    get:
+      operationId: listAnalyses
+      tags: [analyses]
+      summary: List all analyses
+      parameters:
+        - name: profileId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, completed, failed]
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Analysis"
+    post:
+      operationId: createAnalysis
+      tags: [analyses]
+      summary: Trigger a new analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysisInput"
+      responses:
+        "201":
+          description: Created analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [analyses]
+      summary: Get analysis detail with risk indicators
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisDetail"
+        "404":
+          description: Not found
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List alerts
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}/read:
+    patch:
+      operationId: markAlertRead
+      tags: [alerts]
+      summary: Mark alert as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated alert
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /companion/conversations:
+    get:
+      operationId: listConversations
+      tags: [companion]
+      summary: List AI companion conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [companion]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /companion/conversations/{id}/messages:
+    get:
+      operationId: getConversationMessages
+      tags: [companion]
+      summary: Get messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [companion]
+      summary: Send a message to the AI companion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: User message + AI reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessagePair"
+
+  /insights/trends:
+    get:
+      operationId: getEmotionalTrends
+      tags: [insights]
+      summary: Get temporal emotional trajectory data
+      parameters:
+        - name: profileId
+          in: query
+          schema:
+            type: integer
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Temporal trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  /insights/heatmap:
+    get:
+      operationId: getActivityHeatmap
+      tags: [insights]
+      summary: Get circadian posting pattern heatmap
+      parameters:
+        - name: profileId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Heatmap data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HeatmapCell"
+
+  /insights/risk-breakdown:
+    get:
+      operationId: getRiskBreakdown
+      tags: [insights]
+      summary: Get risk category breakdown for a profile
+      parameters:
+        - name: profileId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Risk breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskBreakdown"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +391,355 @@ components:
       required:
         - status
 
+    DashboardSummary:
+      type: object
+      required: [totalProfiles, activeAlerts, analysesThisWeek, avgRiskScore, criticalCount, recentActivity]
+      properties:
+        totalProfiles:
+          type: integer
+        activeAlerts:
+          type: integer
+        analysesThisWeek:
+          type: integer
+        avgRiskScore:
+          type: number
+        criticalCount:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+        riskDistribution:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskDistributionItem"
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [analysis_completed, alert_triggered, profile_created, intervention_sent]
+        description:
+          type: string
+        createdAt:
+          type: string
+
+    RiskDistributionItem:
+      type: object
+      required: [level, count]
+      properties:
+        level:
+          type: string
+          enum: [low, moderate, elevated, high, critical]
+        count:
+          type: integer
+
+    Profile:
+      type: object
+      required: [id, name, platform, handle, riskScore, riskLevel, status, createdAt, lastAnalysedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        platform:
+          type: string
+          enum: [twitter, instagram, reddit, facebook, tiktok]
+        handle:
+          type: string
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, moderate, elevated, high, critical]
+        status:
+          type: string
+          enum: [active, inactive, monitoring, flagged]
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        followersCount:
+          type: integer
+        postsAnalysed:
+          type: integer
+        createdAt:
+          type: string
+        lastAnalysedAt:
+          type: string
+
+    ProfileInput:
+      type: object
+      required: [name, platform, handle]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        platform:
+          type: string
+          enum: [twitter, instagram, reddit, facebook, tiktok]
+        handle:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, monitoring, flagged]
+        bio:
+          type: string
+
+    Analysis:
+      type: object
+      required: [id, profileId, profileName, status, overallRiskScore, riskLevel, createdAt]
+      properties:
+        id:
+          type: integer
+        profileId:
+          type: integer
+        profileName:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        overallRiskScore:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, moderate, elevated, high, critical]
+        postsScanned:
+          type: integer
+        createdAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+
+    AnalysisInput:
+      type: object
+      required: [profileId]
+      properties:
+        profileId:
+          type: integer
+        notes:
+          type: string
+
+    AnalysisDetail:
+      type: object
+      required: [id, profileId, profileName, status, overallRiskScore, riskLevel, postsScanned, createdAt, riskIndicators, xaiRationale, behaviouralMarkers]
+      properties:
+        id:
+          type: integer
+        profileId:
+          type: integer
+        profileName:
+          type: string
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        overallRiskScore:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, moderate, elevated, high, critical]
+        postsScanned:
+          type: integer
+        createdAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+        riskIndicators:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskIndicator"
+        xaiRationale:
+          type: string
+        behaviouralMarkers:
+          type: array
+          items:
+            $ref: "#/components/schemas/BehaviouralMarker"
+
+    RiskIndicator:
+      type: object
+      required: [id, category, score, confidence, description]
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+          enum: [depression, anxiety, burnout, loneliness, cognitive_vulnerability, toxicity_exposure, semantic_drift]
+        score:
+          type: number
+        confidence:
+          type: number
+        description:
+          type: string
+        attentionTokens:
+          type: array
+          items:
+            type: string
+
+    BehaviouralMarker:
+      type: object
+      required: [id, type, value, label]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [posting_frequency, circadian_anomaly, engagement_drop, sentiment_shift, lexical_diversity, toxicity_exposure]
+        value:
+          type: number
+        label:
+          type: string
+        delta:
+          type: ["number", "null"]
+
+    Alert:
+      type: object
+      required: [id, profileId, profileName, severity, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        profileId:
+          type: integer
+        profileName:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, high, critical]
+        title:
+          type: string
+        message:
+          type: string
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+
+    Conversation:
+      type: object
+      required: [id, title, profileId, createdAt, lastMessageAt, messageCount]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        profileId:
+          type: ["integer", "null"]
+        profileName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        lastMessageAt:
+          type: string
+        messageCount:
+          type: integer
+
+    ConversationInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        profileId:
+          type: integer
+
+    Message:
+      type: object
+      required: [id, conversationId, role, content, createdAt]
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        createdAt:
+          type: string
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+
+    MessagePair:
+      type: object
+      required: [userMessage, assistantMessage]
+      properties:
+        userMessage:
+          $ref: "#/components/schemas/Message"
+        assistantMessage:
+          $ref: "#/components/schemas/Message"
+
+    TrendPoint:
+      type: object
+      required: [date, depression, anxiety, burnout, loneliness, overall]
+      properties:
+        date:
+          type: string
+        depression:
+          type: number
+        anxiety:
+          type: number
+        burnout:
+          type: number
+        loneliness:
+          type: number
+        overall:
+          type: number
+
+    HeatmapCell:
+      type: object
+      required: [dayOfWeek, hour, intensity, postCount]
+      properties:
+        dayOfWeek:
+          type: integer
+        hour:
+          type: integer
+        intensity:
+          type: number
+        postCount:
+          type: integer
+
+    RiskBreakdown:
+      type: object
+      required: [profileId, categories]
+      properties:
+        profileId:
+          type: integer
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskCategory"
+
+    RiskCategory:
+      type: object
+      required: [category, score, trend, description]
+      properties:
+        category:
+          type: string
+          enum: [depression, anxiety, burnout, loneliness, cognitive_vulnerability, toxicity_exposure, semantic_drift]
+        score:
+          type: number
+        trend:
+          type: string
+          enum: [improving, stable, worsening]
+        description:
+          type: string
